@@ -29,12 +29,17 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response) {
-            // Handle 401 Unauthorized
+            // Handle 401 Unauthorized - session expired or invalid token
             if (error.response.status === 401) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
-                // Optionally redirect to login
-                // window.location.href = '/login';
+                // Redirect to login page
+                window.location.href = '/login';
+            }
+            // Handle 403 Forbidden - insufficient permissions
+            if (error.response.status === 403) {
+                // Don't redirect, just let the component handle it
+                console.error('Access denied:', error.response.data?.message);
             }
         }
         return Promise.reject(error);

@@ -1,20 +1,22 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import Loader from './Loader';
 
-const ProtectedRoute = ({ children }) => {
-    const { isAuthenticated, loading } = useAuth();
+const ProtectedRoute = ({ children, allowedRoles = null }) => {
+    const { isAuthenticated, loading, user } = useAuth();
 
     if (loading) {
-        return (
-            <div className="loading-container">
-                <div className="spinner"></div>
-            </div>
-        );
+        return <Loader text="Checking authorization..." />;
     }
 
     if (!isAuthenticated) {
         return <Navigate to="/login" replace />;
+    }
+
+    // If specific roles are required, check them
+    if (allowedRoles && !allowedRoles.includes(user?.role)) {
+        return <Navigate to="/" replace />;
     }
 
     return children;

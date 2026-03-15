@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiFacebook, FiInstagram, FiTwitter, FiLinkedin, FiMail, FiPhone, FiMapPin } from 'react-icons/fi';
+import { FiFacebook, FiInstagram, FiTwitter, FiLinkedin } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import newsletterService from '../../services/newsletterService';
 import { useTranslation } from '../../hooks/useTranslation';
-import './Footer.css';
 
 const Footer = () => {
     const [email, setEmail] = useState('');
@@ -14,103 +13,97 @@ const Footer = () => {
     const handleSubscribe = async (e) => {
         e.preventDefault();
         if (!email) {
-            toast.error('Please enter your email');
+            toast.error(t('messages.emailRequired'));
             return;
         }
 
         setLoading(true);
         try {
-            const response = await newsletterService.subscribe(email);
-            toast.success(response.message);
+            await newsletterService.subscribe(email);
+            toast.success(t('messages.subscribeSuccess'));
             setEmail('');
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Failed to subscribe');
+            toast.error(error.response?.data?.message || t('messages.subscribeFailed'));
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <footer className="footer">
-            <div className="footer-container">
-                <div className="footer-grid">
-                    {/* Brand Section */}
-                    <div className="footer-brand">
-                        <Link to="/" className="footer-logo">
-                            <span className="logo-icon">🌾</span>
-                            <span className="logo-text">Krishi-link</span>
+        <footer className="bg-gray-100 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+            <div className="max-w-7xl mx-auto px-4 py-12">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <Link to="/" className="flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-white mb-4">
+                            <span>🌾</span>
+                            <span>Krishi-link</span>
                         </Link>
-                        <p className="footer-description">
+                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
                             {t('footer.description')}
                         </p>
-                        <p className="footer-address">
+                        <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
                             📍 {t('footer.address')}<br/>
                             📞 {t('footer.phone')}
                         </p>
-                        <form className="newsletter-form" onSubmit={handleSubscribe}>
+                        <form className="flex gap-2" onSubmit={handleSubscribe}>
                             <input
                                 type="email"
                                 placeholder={t('footer.newsletter.placeholder')}
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="newsletter-input"
+                                className="flex-1 px-3 py-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                             />
-                            <button type="submit" className="btn btn-primary btn-sm" disabled={loading}>
+                            <button type="submit" className="px-4 py-2 text-sm bg-primary-600 hover:bg-primary-700 text-white rounded-lg" disabled={loading}>
                                 {loading ? '...' : t('footer.newsletter.subscribe')}
                             </button>
                         </form>
                     </div>
 
-                    {/* Explore Links */}
-                    <div className="footer-links">
-                        <h4>{t('footer.explore')}</h4>
-                        <ul>
-                            <li><Link to="/products">{t('footer.links.products')}</Link></li>
-                            <li><Link to="/products?category=1">{t('footer.links.categories')}</Link></li>
-                            <li><Link to="/about">{t('footer.links.farmers')}</Link></li>
-                            <li><Link to="/about">{t('footer.links.community')}</Link></li>
+                    <div>
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-4">{t('footer.explore')}</h4>
+                        <ul className="space-y-2">
+                            <li><Link to="/products" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.products')}</Link></li>
+                            <li><Link to="/products?category=1" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.categories')}</Link></li>
+                            <li><Link to="/about" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.farmers')}</Link></li>
+                            <li><Link to="/about" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.community')}</Link></li>
                         </ul>
                     </div>
 
-                    {/* About Links */}
-                    <div className="footer-links">
-                        <h4>{t('footer.aboutNav')}</h4>
-                        <ul>
-                            <li><Link to="/about">{t('footer.links.ourMission')}</Link></li>
-                            <li><Link to="/about">{t('footer.links.ourTeam')}</Link></li>
-                            <li><Link to="/about">{t('footer.links.impact')}</Link></li>
-                            <li><Link to="/about">{t('footer.links.stories')}</Link></li>
+                    <div>
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-4">{t('footer.aboutNav')}</h4>
+                        <ul className="space-y-2">
+                            <li><Link to="/about" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.ourMission')}</Link></li>
+                            <li><Link to="/about" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.ourTeam')}</Link></li>
+                            <li><Link to="/about" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.impact')}</Link></li>
+                            <li><Link to="/about" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.stories')}</Link></li>
                         </ul>
                     </div>
 
-                    {/* Support Links */}
-                    <div className="footer-links">
-                        <h4>{t('footer.support')}</h4>
-                        <ul>
-                            <li><Link to="/contact">{t('footer.links.faq')}</Link></li>
-                            <li><Link to="/contact">{t('footer.links.shipping')}</Link></li>
-                            <li><Link to="/contact">{t('footer.links.contactUs')}</Link></li>
-                            <li><Link to="/contact">{t('footer.links.privacy')}</Link></li>
-                            <li><Link to="/contact">{t('footer.links.terms')}</Link></li>
+                    <div>
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-4">{t('footer.support')}</h4>
+                        <ul className="space-y-2">
+                            <li><Link to="/contact" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.faq')}</Link></li>
+                            <li><Link to="/contact" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.shipping')}</Link></li>
+                            <li><Link to="/contact" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.contactUs')}</Link></li>
+                            <li><Link to="/contact" className="text-gray-600 dark:text-gray-400 hover:text-primary-600 text-sm">{t('footer.links.privacy')}</Link></li>
                         </ul>
                     </div>
                 </div>
 
-                {/* Footer Bottom */}
-                <div className="footer-bottom">
-                    <div className="footer-badges">
-                        <span className="badge">🌿 {t('footer.badges.fresh')}</span>
-                        <span className="badge">🔒 {t('footer.badges.secure')}</span>
+                <div className="pt-8 border-t border-gray-200 dark:border-gray-700 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="flex gap-3">
+                        <span className="text-sm text-gray-600 dark:text-gray-400">🌿 {t('footer.badges.fresh')}</span>
+                        <span className="text-sm text-gray-600 dark:text-gray-400">🔒 {t('footer.badges.secure')}</span>
                     </div>
 
-                    <div className="social-links">
-                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer"><FiFacebook /></a>
-                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer"><FiInstagram /></a>
-                        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer"><FiTwitter /></a>
-                        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer"><FiLinkedin /></a>
+                    <div className="flex gap-4">
+                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-primary-600"><FiFacebook size={20} /></a>
+                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-primary-600"><FiInstagram size={20} /></a>
+                        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-primary-600"><FiTwitter size={20} /></a>
+                        <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-primary-600"><FiLinkedin size={20} /></a>
                     </div>
 
-                    <p className="copyright">
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
                         {t('footer.copyright', { year: new Date().getFullYear() })}
                     </p>
                 </div>

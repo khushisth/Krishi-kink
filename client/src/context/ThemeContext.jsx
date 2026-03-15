@@ -16,20 +16,17 @@ export const ThemeProvider = ({ children }) => {
         if (saved) {
             return saved === 'dark';
         }
-        // Check system preference
         return window.matchMedia('(prefers-color-scheme: dark)').matches;
     });
 
     useEffect(() => {
         localStorage.setItem('krishi-theme', isDark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         
+        // For Tailwind dark mode
         if (isDark) {
-            document.body.classList.add('dark-mode');
-            document.body.classList.remove('light-mode');
+            document.documentElement.classList.add('dark');
         } else {
-            document.body.classList.add('light-mode');
-            document.body.classList.remove('dark-mode');
+            document.documentElement.classList.remove('dark');
         }
     }, [isDark]);
 

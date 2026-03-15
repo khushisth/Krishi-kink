@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { 
     FiPackage, FiGrid, FiUsers, FiBook, FiMail, 
-    FiBarChart2, FiUserPlus, FiTrendingUp 
+    FiBarChart2, FiUserPlus 
 } from 'react-icons/fi';
-import './Dashboard.css';
+import useTranslation from '../../hooks/useTranslation';
 
 const Dashboard = () => {
+    const { t } = useTranslation();
     const [stats, setStats] = useState({
         products: 0,
         categories: 0,
@@ -15,7 +16,6 @@ const Dashboard = () => {
     });
 
     useEffect(() => {
-        // You can fetch actual stats from backend here
         setStats({
             products: 14,
             categories: 5,
@@ -26,117 +26,95 @@ const Dashboard = () => {
 
     const menuItems = [
         { 
-            title: 'Manage Products', 
+            title: t('admin.manageProducts'), 
             icon: <FiPackage />, 
             path: '/admin/products',
-            count: stats.products,
-            color: '#6b8e23'
+            count: stats.products
         },
         { 
-            title: 'Manage Categories', 
+            title: t('admin.manageCategories'), 
             icon: <FiGrid />, 
             path: '/admin/categories',
-            count: stats.categories,
-            color: '#4caf50'
+            count: stats.categories
         },
         { 
-            title: 'Manage Team', 
+            title: t('admin.manageTeam'), 
             icon: <FiUsers />, 
             path: '/admin/team',
-            count: null,
-            color: '#2196f3'
+            count: null
         },
         { 
-            title: 'Farmer Stories', 
+            title: t('admin.farmerStories'), 
             icon: <FiBook />, 
             path: '/admin/stories',
-            count: null,
-            color: '#ff9800'
+            count: null
         },
         { 
-            title: 'Contact Messages', 
+            title: t('admin.contactMessages'), 
             icon: <FiMail />, 
             path: '/admin/messages',
-            count: stats.messages,
-            color: '#e91e63'
+            count: stats.messages
         },
         { 
-            title: 'Impact Stats', 
+            title: t('admin.impactStats'), 
             icon: <FiBarChart2 />, 
             path: '/admin/stats',
-            count: null,
-            color: '#9c27b0'
+            count: null
         },
         { 
-            title: 'Manage Users', 
+            title: t('admin.manageUsers'), 
             icon: <FiUserPlus />, 
             path: '/admin/users',
-            count: stats.users,
-            color: '#00bcd4'
+            count: stats.users
         }
     ];
 
     return (
-        <div className="admin-dashboard">
-            <div className="dashboard-container">
-                <div className="dashboard-header">
-                    <h1>Admin Dashboard</h1>
-                    <p>Welcome! Manage your Krishi-link platform from here.</p>
-                </div>
+        <div className="max-w-7xl mx-auto px-4 py-8">
+            <div className="mb-8">
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t('admin.dashboard')}</h1>
+                <p className="text-gray-600 dark:text-gray-400 mt-1">{t('admin.welcome')}</p>
+            </div>
 
-                {/* Quick Stats */}
-                <div className="quick-stats">
-                    <div className="stat-card">
-                        <FiPackage className="stat-icon" />
-                        <div className="stat-info">
-                            <h3>{stats.products}</h3>
-                            <p>Total Products</p>
-                        </div>
-                    </div>
-                    <div className="stat-card">
-                        <FiGrid className="stat-icon" />
-                        <div className="stat-info">
-                            <h3>{stats.categories}</h3>
-                            <p>Categories</p>
-                        </div>
-                    </div>
-                    <div className="stat-card">
-                        <FiUsers className="stat-icon" />
-                        <div className="stat-info">
-                            <h3>{stats.users}</h3>
-                            <p>Registered Users</p>
-                        </div>
-                    </div>
-                    <div className="stat-card">
-                        <FiMail className="stat-icon" />
-                        <div className="stat-info">
-                            <h3>{stats.messages}</h3>
-                            <p>New Messages</p>
-                        </div>
-                    </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm">
+                    <FiPackage className="text-2xl text-primary-600 mb-2" />
+                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{stats.products}</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{t('admin.totalProducts')}</p>
                 </div>
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm">
+                    <FiGrid className="text-2xl text-primary-600 mb-2" />
+                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{stats.categories}</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{t('admin.categories')}</p>
+                </div>
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm">
+                    <FiUsers className="text-2xl text-primary-600 mb-2" />
+                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{stats.users}</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{t('admin.registeredUsers')}</p>
+                </div>
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm">
+                    <FiMail className="text-2xl text-primary-600 mb-2" />
+                    <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{stats.messages}</h3>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">{t('admin.newMessages')}</p>
+                </div>
+            </div>
 
-                {/* Admin Menu */}
-                <div className="admin-menu">
-                    <h2>Quick Actions</h2>
-                    <div className="menu-grid">
-                        {menuItems.map((item, index) => (
-                            <Link 
-                                key={index} 
-                                to={item.path} 
-                                className="menu-card"
-                                style={{ '--card-color': item.color }}
-                            >
-                                <div className="menu-icon">{item.icon}</div>
-                                <div className="menu-info">
-                                    <h3>{item.title}</h3>
-                                    {item.count !== null && (
-                                        <span className="menu-count">{item.count} items</span>
-                                    )}
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
+            <div>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">{t('admin.quickActions')}</h2>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {menuItems.map((item, index) => (
+                        <Link 
+                            key={index} 
+                            to={item.path} 
+                            className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm hover:shadow-md transition-shadow"
+                        >
+                            <div className="text-2xl text-primary-600 mb-3">{item.icon}</div>
+                            <h3 className="font-medium text-gray-900 dark:text-white">{item.title}</h3>
+                            {item.count !== null && (
+                                <span className="text-sm text-gray-500 dark:text-gray-400">{item.count} {t('admin.items')}</span>
+                            )}
+                        </Link>
+                    ))}
                 </div>
             </div>
         </div>

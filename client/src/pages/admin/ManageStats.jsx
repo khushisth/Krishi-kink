@@ -4,9 +4,10 @@ import { FiPlus, FiEdit2, FiTrash2, FiArrowLeft } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import statsService from '../../services/statsService';
 import Loader from '../../components/common/Loader';
-import './AdminPages.css';
+import useTranslation from '../../hooks/useTranslation';
 
 const ManageStats = () => {
+    const { t } = useTranslation();
     const [stats, setStats] = useState([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
@@ -28,7 +29,7 @@ const ManageStats = () => {
             const response = await statsService.getAll();
             setStats(response.data || []);
         } catch (error) {
-            toast.error('Failed to load stats');
+            toast.error(t('admin.failed'));
         } finally {
             setLoading(false);
         }
@@ -48,27 +49,27 @@ const ManageStats = () => {
         try {
             if (editingStat) {
                 await statsService.update(editingStat.id, formData);
-                toast.success('Stat updated successfully');
+                toast.success(t('admin.updateSuccess'));
             } else {
                 await statsService.create(formData);
-                toast.success('Stat created successfully');
+                toast.success(t('admin.addSuccess'));
             }
 
             fetchStats();
             closeModal();
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Operation failed');
+            toast.error(error.response?.data?.message || t('admin.operationFailed'));
         }
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm('Are you sure you want to delete this stat?')) {
+        if (window.confirm(t('admin.confirmDelete'))) {
             try {
                 await statsService.delete(id);
-                toast.success('Stat deleted successfully');
+                toast.success(t('admin.deleteSuccess'));
                 fetchStats();
             } catch (error) {
-                toast.error('Failed to delete stat');
+                toast.error(t('admin.deleteFailed'));
             }
         }
     };
@@ -101,142 +102,155 @@ const ManageStats = () => {
         setEditingStat(null);
     };
 
-    if (loading) return <Loader text="Loading stats..." />;
+    if (loading) return <Loader text={t('admin.loading')} />;
 
     return (
-        <div className="admin-page">
-            <div className="admin-container">
-                <div className="admin-header">
-                    <Link to="/admin" className="back-link">
-                        <FiArrowLeft /> Back to Dashboard
-                    </Link>
-                    <h1>Manage Impact Stats</h1>
-                </div>
-
-                <div className="admin-toolbar">
-                    <div></div>
-                    <button className="btn btn-primary" onClick={() => openModal()}>
-                        <FiPlus /> Add Stat
-                    </button>
-                </div>
-
-                <div className="admin-table-wrapper">
-                    <table className="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Icon</th>
-                                <th>Label</th>
-                                <th>Value</th>
-                                <th>Order</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {stats.map(stat => (
-                                <tr key={stat.id}>
-                                    <td><span style={{ fontSize: '1.5rem' }}>{stat.icon}</span></td>
-                                    <td>{stat.label}</td>
-                                    <td>{stat.value}</td>
-                                    <td>{stat.display_order}</td>
-                                    <td>{stat.is_active ? '✓ Active' : 'Inactive'}</td>
-                                    <td>
-                                        <div className="action-buttons">
-                                            <button 
-                                                className="btn-icon edit"
-                                                onClick={() => openModal(stat)}
-                                            >
-                                                <FiEdit2 />
-                                            </button>
-                                            <button 
-                                                className="btn-icon delete"
-                                                onClick={() => handleDelete(stat.id)}
-                                            >
-                                                <FiTrash2 />
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-                {/* Modal */}
-                {showModal && (
-                    <div className="modal-overlay" onClick={closeModal}>
-                        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                            <h2>{editingStat ? 'Edit Stat' : 'Add Stat'}</h2>
-                            <form onSubmit={handleSubmit}>
-                                <div className="form-row">
-                                    <div className="form-group">
-                                        <label>Label *</label>
-                                        <input
-                                            type="text"
-                                            name="label"
-                                            value={formData.label}
-                                            onChange={handleChange}
-                                            required
-                                            placeholder="e.g., Farmers Supported"
-                                        />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Value *</label>
-                                        <input
-                                            type="text"
-                                            name="value"
-                                            value={formData.value}
-                                            onChange={handleChange}
-                                            required
-                                            placeholder="e.g., 500+"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="form-row">
-                                    <div className="form-group">
-                                        <label>Icon (Emoji)</label>
-                                        <input
-                                            type="text"
-                                            name="icon"
-                                            value={formData.icon}
-                                            onChange={handleChange}
-                                            placeholder="e.g., 👨‍🌾"
-                                        />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Display Order</label>
-                                        <input
-                                            type="number"
-                                            name="display_order"
-                                            value={formData.display_order}
-                                            onChange={handleChange}
-                                        />
-                                    </div>
-                                </div>
-                                <div className="form-group">
-                                    <label className="checkbox-label">
-                                        <input
-                                            type="checkbox"
-                                            name="is_active"
-                                            checked={formData.is_active}
-                                            onChange={handleChange}
-                                        />
-                                        Active
-                                    </label>
-                                </div>
-                                <div className="modal-actions">
-                                    <button type="button" className="btn btn-secondary" onClick={closeModal}>
-                                        Cancel
-                                    </button>
-                                    <button type="submit" className="btn btn-primary">
-                                        {editingStat ? 'Update' : 'Create'}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                )}
+        <div className="max-w-7xl mx-auto px-4 py-8">
+            <div className="mb-6">
+                <Link to="/admin" className="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-primary-600 mb-4">
+                    <FiArrowLeft /> {t('admin.backToDashboard')}
+                </Link>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t('admin.manageStats')}</h1>
             </div>
+
+            <div className="flex items-center justify-end mb-6">
+                <button 
+                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg inline-flex items-center gap-2"
+                    onClick={() => openModal()}
+                >
+                    <FiPlus /> {t('admin.addNew')}
+                </button>
+            </div>
+
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
+                <table className="w-full">
+                    <thead className="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.icon')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.label')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.value')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.order')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.status')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.actions')}</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                        {stats.map(stat => (
+                            <tr key={stat.id}>
+                                <td className="px-4 py-3 text-2xl">{stat.icon}</td>
+                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{stat.label}</td>
+                                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{stat.value}</td>
+                                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{stat.display_order}</td>
+                                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
+                                    {stat.is_active ? `✓ ${t('admin.active')}` : t('admin.inactive')}
+                                </td>
+                                <td className="px-4 py-3">
+                                    <div className="flex items-center gap-3">
+                                        <button 
+                                            className="text-primary-600 hover:text-primary-700"
+                                            onClick={() => openModal(stat)}
+                                        >
+                                            <FiEdit2 />
+                                        </button>
+                                        <button 
+                                            className="text-red-600 hover:text-red-700"
+                                            onClick={() => handleDelete(stat.id)}
+                                        >
+                                            <FiTrash2 />
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            {showModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={closeModal}>
+                    <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+                        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                            {editingStat ? t('admin.editStat') : t('admin.addStat')}
+                        </h2>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.label')} *</label>
+                                    <input
+                                        type="text"
+                                        name="label"
+                                        value={formData.label}
+                                        onChange={handleChange}
+                                        required
+                                        placeholder="e.g., Farmers Supported"
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.value')} *</label>
+                                    <input
+                                        type="text"
+                                        name="value"
+                                        value={formData.value}
+                                        onChange={handleChange}
+                                        required
+                                        placeholder="e.g., 500+"
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.icon')} (Emoji)</label>
+                                    <input
+                                        type="text"
+                                        name="icon"
+                                        value={formData.icon}
+                                        onChange={handleChange}
+                                        placeholder="e.g., 👨‍🌾"
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.displayOrder')}</label>
+                                    <input
+                                        type="number"
+                                        name="display_order"
+                                        value={formData.display_order}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    />
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    name="is_active"
+                                    checked={formData.is_active}
+                                    onChange={handleChange}
+                                    className="w-4 h-4"
+                                />
+                                <label className="text-sm text-gray-700 dark:text-gray-300">{t('admin.active')}</label>
+                            </div>
+                            <div className="flex justify-end gap-3 pt-4">
+                                <button 
+                                    type="button" 
+                                    className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                                    onClick={closeModal}
+                                >
+                                    {t('admin.cancel')}
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg"
+                                >
+                                    {editingStat ? t('admin.update') : t('admin.create')}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };

@@ -4,7 +4,6 @@ import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
 import useTranslation from '../hooks/useTranslation';
-import './Auth.css';
 
 const Login = () => {
     const { t } = useTranslation();
@@ -37,23 +36,23 @@ const Login = () => {
     };
 
     return (
-        <div className="auth-page">
-            <div className="auth-container">
-                <div className="auth-card">
-                    <div className="auth-header">
-                        <Link to="/" className="auth-logo">
-                            <span className="logo-icon">🌾</span>
-                            <span className="logo-text">Krishi-link</span>
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 py-12">
+            <div className="w-full max-w-md">
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8">
+                    <div className="text-center mb-8">
+                        <Link to="/" className="inline-flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-white">
+                            <span>🌾</span>
+                            <span>Krishi-link</span>
                         </Link>
-                        <h1>{t('auth.welcomeBack')}</h1>
-                        <p>{t('auth.loginSubtitle')}</p>
+                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mt-4">{t('auth.welcomeBack')}</h1>
+                        <p className="text-gray-600 dark:text-gray-400 mt-1">{t('auth.loginSubtitle')}</p>
                     </div>
 
-                    <form className="auth-form" onSubmit={handleSubmit}>
-                        <div className="form-group">
-                            <label htmlFor="email">{t('auth.email')}</label>
-                            <div className="input-with-icon">
-                                <FiMail className="input-icon" />
+                    <form className="space-y-4" onSubmit={handleSubmit}>
+                        <div>
+                            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.email')}</label>
+                            <div className="relative">
+                                <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                                 <input
                                     type="email"
                                     id="email"
@@ -62,14 +61,15 @@ const Login = () => {
                                     onChange={handleChange}
                                     required
                                     placeholder={t('auth.emailPlaceholder')}
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                 />
                             </div>
                         </div>
 
-                        <div className="form-group">
-                            <label htmlFor="password">{t('auth.password')}</label>
-                            <div className="input-with-icon">
-                                <FiLock className="input-icon" />
+                        <div>
+                            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.password')}</label>
+                            <div className="relative">
+                                <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                                 <input
                                     type={showPassword ? 'text' : 'password'}
                                     id="password"
@@ -78,10 +78,11 @@ const Login = () => {
                                     onChange={handleChange}
                                     required
                                     placeholder={t('auth.passwordPlaceholder')}
+                                    className="w-full pl-10 pr-12 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                 />
                                 <button
                                     type="button"
-                                    className="password-toggle"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                                     onClick={() => setShowPassword(!showPassword)}
                                 >
                                     {showPassword ? <FiEyeOff /> : <FiEye />}
@@ -89,15 +90,15 @@ const Login = () => {
                             </div>
                         </div>
 
-                        <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
+                        <button type="submit" className="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors" disabled={loading}>
                             {loading ? t('auth.loggingIn') : t('auth.login')}
                         </button>
                     </form>
 
-                    <div className="auth-footer">
+                    <div className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
                         <p>
                             {t('auth.noAccount')}{' '}
-                            <Link to="/register">{t('auth.signUp')}</Link>
+                            <Link to="/register" className="text-primary-600 hover:text-primary-700 font-medium">{t('auth.signUp')}</Link>
                         </p>
                     </div>
                 </div>

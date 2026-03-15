@@ -42,16 +42,14 @@ export const AuthProvider = ({ children }) => {
         initAuth();
     }, []);
 
-    // Register
+    // Register - does NOT auto-login, user must login separately
     const register = async (userData) => {
         try {
             setError(null);
             const response = await authService.register(userData);
             
             if (response.success) {
-                localStorage.setItem('token', response.data.token);
-                localStorage.setItem('user', JSON.stringify(response.data.user));
-                setUser(response.data.user);
+                // Don't set user or token - user must login after registration
                 return response;
             }
         } catch (err) {
@@ -93,6 +91,21 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('user', JSON.stringify(userData));
     };
 
+    // Check if user has specific role
+    const hasRole = (role) => {
+        return user?.role === role;
+    };
+
+    // Check if user has any of the specified roles
+    const hasAnyRole = (roles) => {
+        return roles.includes(user?.role);
+    };
+
+    // Check if user can access farmer features (farmer or admin)
+    const canAccessFarmerFeatures = () => {
+        return user?.role === 'farmer' || user?.role === 'admin';
+    };
+
     const value = {
         user,
         loading,
@@ -100,11 +113,15 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: !!user,
         isAdmin: user?.role === 'admin',
         isFarmer: user?.role === 'farmer',
+        isCustomer: user?.role === 'customer',
         register,
         login,
         logout,
         updateUser,
-        setError
+        setError,
+        hasRole,
+        hasAnyRole,
+        canAccessFarmerFeatures
     };
 
     return (

@@ -6,7 +6,7 @@ const { generateToken, hashPassword, comparePassword, sanitizeUser } = require('
 // @access  Public
 const register = async (req, res) => {
     try {
-        const { name, email, password, role = 'customer' } = req.body;
+        const { name, email, password, phone, role = 'customer' } = req.body;
 
         // Check if user already exists
         const existingUsers = await query('SELECT id FROM users WHERE email = ?', [email]);
@@ -23,24 +23,21 @@ const register = async (req, res) => {
 
         // Create user
         const result = await query(
-            'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-            [name, email, hashedPassword, role]
+            'INSERT INTO users (name, email, password, phone, role) VALUES (?, ?, ?, ?, ?)',
+            [name, email, hashedPassword, phone || null, role]
         );
 
-        // Generate token
-        const token = generateToken(result.insertId, email, role);
-
+        // Don't return token - user must login after registration
         res.status(201).json({
             success: true,
-            message: 'User registered successfully',
+            message: 'Registration successful! Please login to continue.',
             data: {
                 user: {
                     id: result.insertId,
                     name,
                     email,
                     role
-                },
-                token
+                }
             }
         });
     } catch (error) {

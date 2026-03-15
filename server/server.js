@@ -14,6 +14,8 @@ const storyRoutes = require('./routes/storyRoutes');
 const statsRoutes = require('./routes/statsRoutes');
 const contactRoutes = require('./routes/contactRoutes');
 const newsletterRoutes = require('./routes/newsletterRoutes');
+const cartRoutes = require('./routes/cartRoutes');
+const orderRoutes = require('./routes/orderRoutes');
 
 // Initialize express app
 const app = express();
@@ -38,6 +40,8 @@ app.use('/api/stories', storyRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/newsletter', newsletterRoutes);
+app.use('/api/cart', cartRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Health check route
 app.get('/api/health', (req, res) => {
@@ -63,7 +67,9 @@ app.get('/', (req, res) => {
             stories: '/api/stories',
             stats: '/api/stats',
             contact: '/api/contact',
-            newsletter: '/api/newsletter'
+            newsletter: '/api/newsletter',
+            cart: '/api/cart',
+            orders: '/api/orders'
         }
     });
 });

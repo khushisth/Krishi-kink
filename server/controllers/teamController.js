@@ -57,13 +57,13 @@ const getTeamMemberById = async (req, res) => {
 // @access  Private (Admin)
 const createTeamMember = async (req, res) => {
     try {
-        const { name, role, bio, email, linkedin, order_index } = req.body;
+        const { name, name_ne, role, role_ne, bio, bio_ne, email, linkedin, order_index } = req.body;
         const image = req.file ? `uploads/team/${req.file.filename}` : null;
 
         const result = await query(
-            `INSERT INTO team_members (name, role, image, bio, email, linkedin, order_index)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [name, role, image, bio, email, linkedin, order_index || 0]
+            `INSERT INTO team_members (name, name_ne, role, role_ne, image, bio, bio_ne, email, linkedin, order_index)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [name, name_ne || null, role, role_ne || null, image, bio, bio_ne || null, email, linkedin, order_index || 0]
         );
 
         const members = await query('SELECT * FROM team_members WHERE id = ?', [result.insertId]);
@@ -87,7 +87,7 @@ const createTeamMember = async (req, res) => {
 // @access  Private (Admin)
 const updateTeamMember = async (req, res) => {
     try {
-        const { name, role, bio, email, linkedin, order_index, is_active } = req.body;
+        const { name, name_ne, role, role_ne, bio, bio_ne, email, linkedin, order_index, is_active } = req.body;
         
         const existing = await query('SELECT * FROM team_members WHERE id = ?', [req.params.id]);
         
@@ -109,14 +109,17 @@ const updateTeamMember = async (req, res) => {
 
         await query(
             `UPDATE team_members SET 
-                name = ?, role = ?, image = ?, bio = ?, email = ?, 
+                name = ?, name_ne = ?, role = ?, role_ne = ?, image = ?, bio = ?, bio_ne = ?, email = ?, 
                 linkedin = ?, order_index = ?, is_active = ?, updated_at = NOW()
              WHERE id = ?`,
             [
                 name || existing[0].name,
+                name_ne !== undefined ? name_ne : existing[0].name_ne,
                 role || existing[0].role,
+                role_ne !== undefined ? role_ne : existing[0].role_ne,
                 image,
-                bio || existing[0].bio,
+                bio !== undefined ? bio : existing[0].bio,
+                bio_ne !== undefined ? bio_ne : existing[0].bio_ne,
                 email || existing[0].email,
                 linkedin || existing[0].linkedin,
                 order_index !== undefined ? order_index : existing[0].order_index,

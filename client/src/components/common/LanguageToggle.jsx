@@ -1,21 +1,20 @@
 import React from 'react';
 import { useLanguage } from '../../context/LanguageContext';
-import './LanguageToggle.css';
 
 const LanguageToggle = () => {
     const { language, switchToEnglish, switchToNepali } = useLanguage();
 
     return (
-        <div className="language-toggle">
+        <div className="flex rounded-lg overflow-hidden border border-gray-300 dark:border-gray-600">
             <button 
-                className={`lang-btn ${language === 'en' ? 'active' : ''}`}
+                className={`px-2 py-1 text-xs transition-colors ${language === 'en' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200'}`}
                 onClick={switchToEnglish}
                 title="English"
             >
                 EN
             </button>
             <button 
-                className={`lang-btn ${language === 'ne' ? 'active' : ''}`}
+                className={`px-2 py-1 text-xs transition-colors ${language === 'ne' ? 'bg-primary-600 text-white' : 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200'}`}
                 onClick={switchToNepali}
                 title="नेपाली"
             >

@@ -4,7 +4,6 @@ import { FiUser, FiMail, FiLock, FiPhone, FiEye, FiEyeOff } from 'react-icons/fi
 import { toast } from 'react-toastify';
 import { useAuth } from '../context/AuthContext';
 import useTranslation from '../hooks/useTranslation';
-import './Auth.css';
 
 const Register = () => {
     const { t } = useTranslation();
@@ -18,7 +17,7 @@ const Register = () => {
         phone: '',
         password: '',
         confirmPassword: '',
-        role: 'consumer'
+        role: 'customer'
     });
 
     const handleChange = (e) => {
@@ -41,15 +40,15 @@ const Register = () => {
         setLoading(true);
 
         try {
-            await register({
+            const response = await register({
                 name: formData.name,
                 email: formData.email,
                 phone: formData.phone,
                 password: formData.password,
                 role: formData.role
             });
-            toast.success(t('auth.registerSuccess'));
-            navigate('/');
+            toast.success(response.message || t('auth.registerSuccess'));
+            navigate('/login');
         } catch (error) {
             toast.error(error.response?.data?.message || t('auth.registerError'));
         } finally {
@@ -58,127 +57,79 @@ const Register = () => {
     };
 
     return (
-        <div className="auth-page">
-            <div className="auth-container">
-                <div className="auth-card">
-                    <div className="auth-header">
-                        <Link to="/" className="auth-logo">
-                            <span className="logo-icon">🌾</span>
-                            <span className="logo-text">Krishi-link</span>
+        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4 py-12">
+            <div className="w-full max-w-md">
+                <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-8">
+                    <div className="text-center mb-6">
+                        <Link to="/" className="inline-flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-white">
+                            <span>🌾</span>
+                            <span>Krishi-link</span>
                         </Link>
-                        <h1>{t('auth.createAccount')}</h1>
-                        <p>{t('auth.registerSubtitle')}</p>
+                        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mt-4">{t('auth.createAccount')}</h1>
+                        <p className="text-gray-600 dark:text-gray-400 mt-1">{t('auth.registerSubtitle')}</p>
                     </div>
 
-                    <form className="auth-form" onSubmit={handleSubmit}>
-                        <div className="form-group">
-                            <label htmlFor="name">{t('auth.fullName')}</label>
-                            <div className="input-with-icon">
-                                <FiUser className="input-icon" />
-                                <input
-                                    type="text"
-                                    id="name"
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder={t('auth.fullNamePlaceholder')}
-                                />
+                    <form className="space-y-4" onSubmit={handleSubmit}>
+                        <div>
+                            <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.fullName')}</label>
+                            <div className="relative">
+                                <FiUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} required placeholder={t('auth.fullNamePlaceholder')} className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
                             </div>
                         </div>
 
-                        <div className="form-group">
-                            <label htmlFor="email">{t('auth.email')}</label>
-                            <div className="input-with-icon">
-                                <FiMail className="input-icon" />
-                                <input
-                                    type="email"
-                                    id="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder={t('auth.emailPlaceholder')}
-                                />
+                        <div>
+                            <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.email')}</label>
+                            <div className="relative">
+                                <FiMail className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} required placeholder={t('auth.emailPlaceholder')} className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
                             </div>
                         </div>
 
-                        <div className="form-group">
-                            <label htmlFor="phone">{t('auth.phone')}</label>
-                            <div className="input-with-icon">
-                                <FiPhone className="input-icon" />
-                                <input
-                                    type="tel"
-                                    id="phone"
-                                    name="phone"
-                                    value={formData.phone}
-                                    onChange={handleChange}
-                                    placeholder={t('auth.phonePlaceholder')}
-                                />
+                        <div>
+                            <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.phone')}</label>
+                            <div className="relative">
+                                <FiPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input type="tel" id="phone" name="phone" value={formData.phone} onChange={handleChange} placeholder={t('auth.phonePlaceholder')} className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
                             </div>
                         </div>
 
-                        <div className="form-group">
-                            <label htmlFor="role">{t('auth.iAmA')}</label>
-                            <select
-                                id="role"
-                                name="role"
-                                value={formData.role}
-                                onChange={handleChange}
-                            >
-                                <option value="consumer">{t('auth.consumer')}</option>
+                        <div>
+                            <label htmlFor="role" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.iAmA')}</label>
+                            <select id="role" name="role" value={formData.role} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white">
+                                <option value="customer">{t('auth.consumer')}</option>
                                 <option value="farmer">{t('auth.farmer')}</option>
                             </select>
                         </div>
 
-                        <div className="form-group">
-                            <label htmlFor="password">{t('auth.password')}</label>
-                            <div className="input-with-icon">
-                                <FiLock className="input-icon" />
-                                <input
-                                    type={showPassword ? 'text' : 'password'}
-                                    id="password"
-                                    name="password"
-                                    value={formData.password}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder={t('auth.createPasswordPlaceholder')}
-                                />
-                                <button
-                                    type="button"
-                                    className="password-toggle"
-                                    onClick={() => setShowPassword(!showPassword)}
-                                >
+                        <div>
+                            <label htmlFor="password" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.password')}</label>
+                            <div className="relative">
+                                <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input type={showPassword ? 'text' : 'password'} id="password" name="password" value={formData.password} onChange={handleChange} required placeholder={t('auth.createPasswordPlaceholder')} className="w-full pl-10 pr-12 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
+                                <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" onClick={() => setShowPassword(!showPassword)}>
                                     {showPassword ? <FiEyeOff /> : <FiEye />}
                                 </button>
                             </div>
                         </div>
 
-                        <div className="form-group">
-                            <label htmlFor="confirmPassword">{t('auth.confirmPassword')}</label>
-                            <div className="input-with-icon">
-                                <FiLock className="input-icon" />
-                                <input
-                                    type={showPassword ? 'text' : 'password'}
-                                    id="confirmPassword"
-                                    name="confirmPassword"
-                                    value={formData.confirmPassword}
-                                    onChange={handleChange}
-                                    required
-                                    placeholder={t('auth.confirmPasswordPlaceholder')}
-                                />
+                        <div>
+                            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('auth.confirmPassword')}</label>
+                            <div className="relative">
+                                <FiLock className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                                <input type={showPassword ? 'text' : 'password'} id="confirmPassword" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required placeholder={t('auth.confirmPasswordPlaceholder')} className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white" />
                             </div>
                         </div>
 
-                        <button type="submit" className="btn btn-primary btn-lg" disabled={loading}>
+                        <button type="submit" className="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors" disabled={loading}>
                             {loading ? t('auth.creatingAccount') : t('auth.createAccount')}
                         </button>
                     </form>
 
-                    <div className="auth-footer">
+                    <div className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
                         <p>
                             {t('auth.haveAccount')}{' '}
-                            <Link to="/login">{t('auth.login')}</Link>
+                            <Link to="/login" className="text-primary-600 hover:text-primary-700 font-medium">{t('auth.login')}</Link>
                         </p>
                     </div>
                 </div>

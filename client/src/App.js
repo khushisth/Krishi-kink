@@ -2,10 +2,11 @@ import React from 'react';
 import { Routes, Route } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { CartProvider } from './context/CartContext';
 import Navbar from './components/common/Navbar';
 import Footer from './components/common/Footer';
-import ProtectedRoute from './components/common/ProtectedRoute';
 import AdminRoute from './components/common/AdminRoute';
+import ProtectedRoute from './components/common/ProtectedRoute';
 
 // Pages
 import Home from './pages/Home';
@@ -15,6 +16,11 @@ import AboutUs from './pages/AboutUs';
 import Contact from './pages/Contact';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Profile from './pages/Profile';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import Orders from './pages/Orders';
+import FarmerDashboard from './pages/FarmerDashboard';
 import NotFound from './pages/NotFound';
 
 // Admin Pages
@@ -27,41 +33,41 @@ import ManageMessages from './pages/admin/ManageMessages';
 import ManageStats from './pages/admin/ManageStats';
 import ManageUsers from './pages/admin/ManageUsers';
 
-import './App.css';
-
 function App() {
   return (
     <LanguageProvider>
       <ThemeProvider>
-        <div className="app">
-          <Navbar />
-          <main className="main-content">
-            <Routes>
-              {/* Public Routes */}
-              <Route path="/" element={<Home />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:id" element={<ProductDetail />} />
-          <Route path="/about" element={<AboutUs />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-
-          {/* Admin Routes */}
-          <Route path="/admin" element={<AdminRoute><Dashboard /></AdminRoute>} />
-          <Route path="/admin/products" element={<AdminRoute><ManageProducts /></AdminRoute>} />
-          <Route path="/admin/categories" element={<AdminRoute><ManageCategories /></AdminRoute>} />
-          <Route path="/admin/team" element={<AdminRoute><ManageTeam /></AdminRoute>} />
-          <Route path="/admin/stories" element={<AdminRoute><ManageStories /></AdminRoute>} />
-          <Route path="/admin/messages" element={<AdminRoute><ManageMessages /></AdminRoute>} />
-          <Route path="/admin/stats" element={<AdminRoute><ManageStats /></AdminRoute>} />
-          <Route path="/admin/users" element={<AdminRoute><ManageUsers /></AdminRoute>} />
-
-          {/* 404 */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      <Footer />
-    </div>
+        <CartProvider>
+          <div className="min-h-screen flex flex-col bg-gray-50 dark:bg-gray-900">
+            <Navbar />
+            <main className="flex-1 pt-16">
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/products" element={<Products />} />
+                <Route path="/products/:id" element={<ProductDetail />} />
+                <Route path="/about" element={<AboutUs />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
+                <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+                <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+                <Route path="/farmer" element={<ProtectedRoute allowedRoles={['farmer', 'admin']}><FarmerDashboard /></ProtectedRoute>} />
+                <Route path="/admin" element={<AdminRoute><Dashboard /></AdminRoute>} />
+                <Route path="/admin/products" element={<AdminRoute><ManageProducts /></AdminRoute>} />
+                <Route path="/admin/categories" element={<AdminRoute><ManageCategories /></AdminRoute>} />
+                <Route path="/admin/team" element={<AdminRoute><ManageTeam /></AdminRoute>} />
+                <Route path="/admin/stories" element={<AdminRoute><ManageStories /></AdminRoute>} />
+                <Route path="/admin/messages" element={<AdminRoute><ManageMessages /></AdminRoute>} />
+                <Route path="/admin/stats" element={<AdminRoute><ManageStats /></AdminRoute>} />
+                <Route path="/admin/users" element={<AdminRoute><ManageUsers /></AdminRoute>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </main>
+            <Footer />
+          </div>
+        </CartProvider>
       </ThemeProvider>
     </LanguageProvider>
   );

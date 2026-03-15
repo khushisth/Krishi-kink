@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import statsService from '../../services/statsService';
-import './ImpactStats.css';
+import useTranslation from '../../hooks/useTranslation';
 
 const ImpactStats = () => {
+    const { t } = useTranslation();
     const [stats, setStats] = useState([]);
     const [loading, setLoading] = useState(true);
 
@@ -16,12 +17,11 @@ const ImpactStats = () => {
             setStats(response.data || []);
         } catch (error) {
             console.error('Error fetching stats:', error);
-            // Fallback stats
             setStats([
-                { id: 1, label: 'Farmers Supported', value: '500+', icon: '👨‍🌾' },
-                { id: 2, label: 'Products Sold', value: '10000+', icon: '📦' },
-                { id: 3, label: 'Happy Customers', value: '5000+', icon: '😊' },
-                { id: 4, label: 'Communities Reached', value: '100+', icon: '🏘️' }
+                { id: 1, labelKey: 'farmersSupported', value: '५००+', icon: '👨‍🌾' },
+                { id: 2, labelKey: 'productsSold', value: '१००००+', icon: '📦' },
+                { id: 3, labelKey: 'happyCustomers', value: '५०००+', icon: '😊' },
+                { id: 4, labelKey: 'communitiesReached', value: '१००+', icon: '🏘️' }
             ]);
         } finally {
             setLoading(false);
@@ -30,27 +30,29 @@ const ImpactStats = () => {
 
     if (loading) {
         return (
-            <section className="impact-stats">
-                <div className="impact-container">
-                    <div className="loading-text">Loading stats...</div>
+            <section className="py-16 bg-gray-50 dark:bg-gray-900">
+                <div className="max-w-7xl mx-auto px-4">
+                    <div className="text-center text-gray-500 dark:text-gray-400">{t('impactSection.loading')}</div>
                 </div>
             </section>
         );
     }
 
     return (
-        <section className="impact-stats">
-            <div className="impact-container">
-                <div className="impact-header">
-                    <h2>Our Impact</h2>
-                    <p>Making a difference in communities across India</p>
+        <section className="py-16 bg-gray-50 dark:bg-gray-900">
+            <div className="max-w-7xl mx-auto px-4">
+                <div className="text-center mb-12">
+                    <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">{t('impactSection.title')}</h2>
+                    <p className="text-gray-600 dark:text-gray-400">{t('impactSection.subtitle')}</p>
                 </div>
-                <div className="stats-grid">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     {stats.map((stat) => (
-                        <div key={stat.id} className="stat-card">
-                            <span className="stat-icon">{stat.icon}</span>
-                            <h3 className="stat-value">{stat.value}</h3>
-                            <p className="stat-label">{stat.label}</p>
+                        <div key={stat.id} className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm text-center">
+                            <span className="text-4xl mb-4 block">{stat.icon}</span>
+                            <h3 className="text-4xl font-bold text-primary-600 mb-2">{stat.value}</h3>
+                            <p className="text-gray-600 dark:text-gray-400">
+                                {stat.labelKey ? t(`impactSection.${stat.labelKey}`) : stat.label}
+                            </p>
                         </div>
                     ))}
                 </div>

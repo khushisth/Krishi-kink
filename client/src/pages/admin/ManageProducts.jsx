@@ -5,9 +5,10 @@ import { toast } from 'react-toastify';
 import productService from '../../services/productService';
 import categoryService from '../../services/categoryService';
 import Loader from '../../components/common/Loader';
-import './AdminPages.css';
+import useTranslation from '../../hooks/useTranslation';
 
 const ManageProducts = () => {
+    const { t } = useTranslation();
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -35,7 +36,7 @@ const ManageProducts = () => {
             const response = await productService.getAll({ limit: 100 });
             setProducts(response.data || []);
         } catch (error) {
-            toast.error('Failed to load products');
+            toast.error(t('admin.failed'));
         } finally {
             setLoading(false);
         }
@@ -73,27 +74,27 @@ const ManageProducts = () => {
 
             if (editingProduct) {
                 await productService.update(editingProduct.id, data);
-                toast.success('Product updated successfully');
+                toast.success(t('admin.updated'));
             } else {
                 await productService.create(data);
-                toast.success('Product created successfully');
+                toast.success(t('admin.created'));
             }
 
             fetchProducts();
             closeModal();
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Operation failed');
+            toast.error(error.response?.data?.message || t('admin.failed'));
         }
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm('Are you sure you want to delete this product?')) {
+        if (window.confirm(t('admin.confirmDelete'))) {
             try {
                 await productService.delete(id);
-                toast.success('Product deleted successfully');
+                toast.success(t('admin.deleted'));
                 fetchProducts();
             } catch (error) {
-                toast.error('Failed to delete product');
+                toast.error(t('admin.failed'));
             }
         }
     };
@@ -136,188 +137,212 @@ const ManageProducts = () => {
         p.name.toLowerCase().includes(search.toLowerCase())
     );
 
-    if (loading) return <Loader text="Loading products..." />;
+    if (loading) return <Loader text={t('admin.loading')} />;
 
     return (
-        <div className="admin-page">
-            <div className="admin-container">
-                <div className="admin-header">
-                    <Link to="/admin" className="back-link">
-                        <FiArrowLeft /> Back to Dashboard
-                    </Link>
-                    <h1>Manage Products</h1>
-                </div>
+        <div className="max-w-7xl mx-auto px-4 py-8">
+            <div className="mb-6">
+                <Link to="/admin" className="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-primary-600 mb-4">
+                    <FiArrowLeft /> {t('admin.backToDashboard')}
+                </Link>
+                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{t('admin.manageProducts')}</h1>
+            </div>
 
-                <div className="admin-toolbar">
-                    <div className="search-box">
-                        <FiSearch />
-                        <input
-                            type="text"
-                            placeholder="Search products..."
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
-                    </div>
-                    <button className="btn btn-primary" onClick={() => openModal()}>
-                        <FiPlus /> Add Product
-                    </button>
+            <div className="flex items-center justify-between mb-6 gap-4">
+                <div className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg px-4 py-2 flex-1 max-w-md">
+                    <FiSearch className="text-gray-400" />
+                    <input
+                        type="text"
+                        placeholder={t('admin.searchPlaceholder')}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        className="bg-transparent border-none outline-none w-full text-gray-900 dark:text-white"
+                    />
                 </div>
+                <button 
+                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg inline-flex items-center gap-2"
+                    onClick={() => openModal()}
+                >
+                    <FiPlus /> {t('admin.addNew')}
+                </button>
+            </div>
 
-                <div className="admin-table-wrapper">
-                    <table className="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Image</th>
-                                <th>Name</th>
-                                <th>Category</th>
-                                <th>Price</th>
-                                <th>Stock</th>
-                                <th>Organic</th>
-                                <th>Actions</th>
+            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm overflow-hidden">
+                <table className="w-full">
+                    <thead className="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.image')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.name')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.category')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.price')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.stock')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.organic')}</th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-900 dark:text-white">{t('admin.actions')}</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                        {filteredProducts.map(product => (
+                            <tr key={product.id}>
+                                <td className="px-4 py-3">
+                                    <img 
+                                        src={product.image 
+                                            ? `${process.env.REACT_APP_UPLOAD_URL}/${product.image}`
+                                            : '/images/placeholder-product.jpg'
+                                        } 
+                                        alt={product.name}
+                                        className="w-12 h-12 object-cover rounded"
+                                    />
+                                </td>
+                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">{product.name}</td>
+                                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{product.category_name || '-'}</td>
+                                <td className="px-4 py-3 text-sm text-gray-900 dark:text-white">₹{parseFloat(product.price).toFixed(2)}/{product.unit}</td>
+                                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{product.stock}</td>
+                                <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">{product.is_organic ? '✓' : '-'}</td>
+                                <td className="px-4 py-3">
+                                    <div className="flex items-center gap-3">
+                                        <button 
+                                            className="text-primary-600 hover:text-primary-700"
+                                            onClick={() => openModal(product)}
+                                        >
+                                            <FiEdit2 />
+                                        </button>
+                                        <button 
+                                            className="text-red-600 hover:text-red-700"
+                                            onClick={() => handleDelete(product.id)}
+                                        >
+                                            <FiTrash2 />
+                                        </button>
+                                    </div>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            {filteredProducts.map(product => (
-                                <tr key={product.id}>
-                                    <td>
-                                        <img 
-                                            src={product.image 
-                                                ? `${process.env.REACT_APP_UPLOAD_URL}/${product.image}`
-                                                : '/images/placeholder-product.jpg'
-                                            } 
-                                            alt={product.name}
-                                            className="table-image"
-                                        />
-                                    </td>
-                                    <td>{product.name}</td>
-                                    <td>{product.category_name || '-'}</td>
-                                    <td>₹{parseFloat(product.price).toFixed(2)}/{product.unit}</td>
-                                    <td>{product.stock}</td>
-                                    <td>{product.is_organic ? '✓' : '-'}</td>
-                                    <td>
-                                        <div className="action-buttons">
-                                            <button 
-                                                className="btn-icon edit"
-                                                onClick={() => openModal(product)}
-                                            >
-                                                <FiEdit2 />
-                                            </button>
-                                            <button 
-                                                className="btn-icon delete"
-                                                onClick={() => handleDelete(product.id)}
-                                            >
-                                                <FiTrash2 />
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
 
-                {/* Modal */}
-                {showModal && (
-                    <div className="modal-overlay" onClick={closeModal}>
-                        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-                            <h2>{editingProduct ? 'Edit Product' : 'Add Product'}</h2>
-                            <form onSubmit={handleSubmit}>
-                                <div className="form-group">
-                                    <label>Name *</label>
+            {showModal && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={closeModal}>
+                    <div className="bg-white dark:bg-gray-800 rounded-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+                        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                            {editingProduct ? t('admin.edit') : t('admin.addNew')}
+                        </h2>
+                        <form onSubmit={handleSubmit} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.name')} *</label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    required
+                                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.description')}</label>
+                                <textarea
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleChange}
+                                    rows="3"
+                                    className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                ></textarea>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.price')} *</label>
                                     <input
-                                        type="text"
-                                        name="name"
-                                        value={formData.name}
+                                        type="number"
+                                        name="price"
+                                        value={formData.price}
+                                        onChange={handleChange}
+                                        step="0.01"
+                                        required
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.unit')}</label>
+                                    <select 
+                                        name="unit" 
+                                        value={formData.unit} 
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    >
+                                        <option value="kg">kg</option>
+                                        <option value="g">g</option>
+                                        <option value="piece">piece</option>
+                                        <option value="dozen">dozen</option>
+                                        <option value="liter">liter</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.stock')} *</label>
+                                    <input
+                                        type="number"
+                                        name="stock"
+                                        value={formData.stock}
                                         onChange={handleChange}
                                         required
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
                                     />
                                 </div>
-                                <div className="form-group">
-                                    <label>Description</label>
-                                    <textarea
-                                        name="description"
-                                        value={formData.description}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.category')}</label>
+                                    <select 
+                                        name="category_id" 
+                                        value={formData.category_id} 
                                         onChange={handleChange}
-                                        rows="3"
-                                    ></textarea>
+                                        className="w-full px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+                                    >
+                                        <option value="">{t('admin.selectCategory')}</option>
+                                        {categories.map(cat => (
+                                            <option key={cat.id} value={cat.id}>{cat.name}</option>
+                                        ))}
+                                    </select>
                                 </div>
-                                <div className="form-row">
-                                    <div className="form-group">
-                                        <label>Price *</label>
-                                        <input
-                                            type="number"
-                                            name="price"
-                                            value={formData.price}
-                                            onChange={handleChange}
-                                            step="0.01"
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Unit</label>
-                                        <select name="unit" value={formData.unit} onChange={handleChange}>
-                                            <option value="kg">kg</option>
-                                            <option value="g">g</option>
-                                            <option value="piece">piece</option>
-                                            <option value="dozen">dozen</option>
-                                            <option value="liter">liter</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div className="form-row">
-                                    <div className="form-group">
-                                        <label>Stock *</label>
-                                        <input
-                                            type="number"
-                                            name="stock"
-                                            value={formData.stock}
-                                            onChange={handleChange}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="form-group">
-                                        <label>Category</label>
-                                        <select name="category_id" value={formData.category_id} onChange={handleChange}>
-                                            <option value="">Select Category</option>
-                                            {categories.map(cat => (
-                                                <option key={cat.id} value={cat.id}>{cat.name}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                </div>
-                                <div className="form-group">
-                                    <label className="checkbox-label">
-                                        <input
-                                            type="checkbox"
-                                            name="is_organic"
-                                            checked={formData.is_organic}
-                                            onChange={handleChange}
-                                        />
-                                        Organic Product
-                                    </label>
-                                </div>
-                                <div className="form-group">
-                                    <label>Image</label>
-                                    <input
-                                        type="file"
-                                        name="image"
-                                        onChange={handleChange}
-                                        accept="image/*"
-                                    />
-                                </div>
-                                <div className="modal-actions">
-                                    <button type="button" className="btn btn-secondary" onClick={closeModal}>
-                                        Cancel
-                                    </button>
-                                    <button type="submit" className="btn btn-primary">
-                                        {editingProduct ? 'Update' : 'Create'}
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    name="is_organic"
+                                    checked={formData.is_organic}
+                                    onChange={handleChange}
+                                    className="w-4 h-4"
+                                />
+                                <label className="text-sm text-gray-700 dark:text-gray-300">{t('admin.organic')}</label>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">{t('admin.image')}</label>
+                                <input
+                                    type="file"
+                                    name="image"
+                                    onChange={handleChange}
+                                    accept="image/*"
+                                    className="w-full text-sm text-gray-600 dark:text-gray-400"
+                                />
+                            </div>
+                            <div className="flex justify-end gap-3 pt-4">
+                                <button 
+                                    type="button" 
+                                    className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+                                    onClick={closeModal}
+                                >
+                                    {t('admin.cancel')}
+                                </button>
+                                <button 
+                                    type="submit" 
+                                    className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg"
+                                >
+                                    {t('admin.save')}
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                )}
-            </div>
+                </div>
+            )}
         </div>
     );
 };

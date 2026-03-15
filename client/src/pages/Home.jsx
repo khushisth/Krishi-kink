@@ -4,11 +4,10 @@ import ImpactStats from '../components/home/ImpactStats';
 import TeamSection from '../components/home/TeamSection';
 import FarmerStories from '../components/home/FarmerStories';
 import ContactSection from '../components/home/ContactSection';
-import './Home.css';
 
 const Home = () => {
     return (
-        <div className="home-page">
+        <div>
             <Hero />
             <ImpactStats />
             <TeamSection />
