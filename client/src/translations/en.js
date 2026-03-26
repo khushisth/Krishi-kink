@@ -13,7 +13,11 @@ const en = {
         profile: 'Profile',
         cart: 'Cart',
         orders: 'My Orders',
-        farmerDashboard: 'My Dashboard'
+        weather: 'Weather',
+        collaboration: 'Collaboration',
+        farmerDashboard: 'My Dashboard',
+        farmerHelp: 'Farmer Help',
+        trainings: 'Trainings'
     },
 
     // Hero Section

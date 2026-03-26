@@ -14,6 +14,8 @@ import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
 import AboutUs from './pages/AboutUs';
 import Contact from './pages/Contact';
+import WeatherInformation from './pages/WeatherInformation';
+import BusinessCollaboration from './pages/BusinessCollaboration';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Profile from './pages/Profile';
@@ -21,6 +23,8 @@ import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
 import Orders from './pages/Orders';
 import FarmerDashboard from './pages/FarmerDashboard';
+import FarmerHelpChat from './pages/FarmerHelpChat';
+import FarmerTrainings from './pages/FarmerTrainings';
 import NotFound from './pages/NotFound';
 
 // Admin Pages
@@ -47,6 +51,8 @@ function App() {
                 <Route path="/products/:id" element={<ProductDetail />} />
                 <Route path="/about" element={<AboutUs />} />
                 <Route path="/contact" element={<Contact />} />
+                <Route path="/weather" element={<WeatherInformation />} />
+                <Route path="/collaboration" element={<BusinessCollaboration />} />
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
@@ -54,6 +60,8 @@ function App() {
                 <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
                 <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
                 <Route path="/farmer" element={<ProtectedRoute allowedRoles={['farmer', 'admin']}><FarmerDashboard /></ProtectedRoute>} />
+                <Route path="/farmer/help" element={<ProtectedRoute allowedRoles={['farmer', 'admin']}><FarmerHelpChat /></ProtectedRoute>} />
+                <Route path="/farmer/trainings" element={<ProtectedRoute allowedRoles={['farmer', 'admin']}><FarmerTrainings /></ProtectedRoute>} />
                 <Route path="/admin" element={<AdminRoute><Dashboard /></AdminRoute>} />
                 <Route path="/admin/products" element={<AdminRoute><ManageProducts /></AdminRoute>} />
                 <Route path="/admin/categories" element={<AdminRoute><ManageCategories /></AdminRoute>} />

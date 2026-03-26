@@ -25,9 +25,17 @@ const Login = () => {
         setLoading(true);
 
         try {
-            await login(formData);
+            const response = await login(formData);
             toast.success(t('auth.loginSuccess'));
-            navigate('/');
+            const loggedInRole = response?.data?.user?.role;
+
+            if (loggedInRole === 'admin') {
+                navigate('/admin');
+            } else if (loggedInRole === 'farmer') {
+                navigate('/farmer');
+            } else {
+                navigate('/');
+            }
         } catch (error) {
             toast.error(error.response?.data?.message || t('auth.loginError'));
         } finally {

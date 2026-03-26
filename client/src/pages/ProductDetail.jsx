@@ -5,6 +5,15 @@ import productService from '../services/productService';
 import Loader from '../components/common/Loader';
 import useTranslation from '../hooks/useTranslation';
 
+const resolveProductImage = (imagePath) => {
+    if (!imagePath) return '/images/placeholder-product.jpg';
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://') || imagePath.startsWith('/')) {
+        return imagePath;
+    }
+
+    return `${process.env.REACT_APP_UPLOAD_URL}/${imagePath}`;
+};
+
 const ProductDetail = () => {
     const { t } = useTranslation();
     const { id } = useParams();
@@ -32,9 +41,7 @@ const ProductDetail = () => {
     if (error) return <div className="min-h-screen flex items-center justify-center text-red-500">{error}</div>;
     if (!product) return <div className="min-h-screen flex items-center justify-center text-gray-600 dark:text-gray-400">{t('productDetail.notFound')}</div>;
 
-    const imageUrl = product.image 
-        ? `${process.env.REACT_APP_UPLOAD_URL}/${product.image}`
-        : '/images/placeholder-product.jpg';
+    const imageUrl = resolveProductImage(product.image);
 
     return (
         <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">

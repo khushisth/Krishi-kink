@@ -6,13 +6,20 @@ import useTranslation from '../../hooks/useTranslation';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 
+const resolveProductImage = (imagePath) => {
+    if (!imagePath) return '/images/placeholder-product.jpg';
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://') || imagePath.startsWith('/')) {
+        return imagePath;
+    }
+
+    return `${process.env.REACT_APP_UPLOAD_URL}/${imagePath}`;
+};
+
 const ProductCard = ({ product }) => {
     const { t } = useTranslation();
     const { addToCart } = useCart();
     const { isAuthenticated } = useAuth();
-    const imageUrl = product.image 
-        ? `${process.env.REACT_APP_UPLOAD_URL}/${product.image}`
-        : '/images/placeholder-product.jpg';
+    const imageUrl = resolveProductImage(product.image);
 
     const handleAddToCart = async (e) => {
         e.preventDefault();

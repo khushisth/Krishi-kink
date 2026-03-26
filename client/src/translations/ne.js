@@ -13,7 +13,11 @@ const ne = {
         profile: 'प्रोफाइल',
         cart: 'कार्ट',
         orders: 'मेरो अर्डरहरू',
-        farmerDashboard: 'मेरो ड्यासबोर्ड'
+        weather: 'मौसम',
+        collaboration: 'सहकार्य',
+        farmerDashboard: 'मेरो ड्यासबोर्ड',
+        farmerHelp: 'किसान सहायता',
+        trainings: 'तालिमहरू'
     },
 
     // Hero Section

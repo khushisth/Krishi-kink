@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { FiMenu, FiX, FiUser, FiLogOut, FiShoppingCart, FiGrid } from 'react-icons/fi';
+import { FiMenu, FiX, FiUser, FiLogOut, FiShoppingCart, FiGrid, FiMessageCircle, FiCalendar, FiCloud, FiBriefcase } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -38,6 +38,12 @@ const Navbar = () => {
                     <NavLink to="/products" className={linkClass} onClick={closeMenu}>
                         {t('nav.products')}
                     </NavLink>
+                    <NavLink to="/weather" className={linkClass} onClick={closeMenu}>
+                        <span className="flex items-center gap-1"><FiCloud /> {t('nav.weather')}</span>
+                    </NavLink>
+                    <NavLink to="/collaboration" className={linkClass} onClick={closeMenu}>
+                        <span className="flex items-center gap-1"><FiBriefcase /> {t('nav.collaboration')}</span>
+                    </NavLink>
                     <NavLink to="/about" className={linkClass} onClick={closeMenu}>
                         {t('nav.about')}
                     </NavLink>
@@ -53,9 +59,17 @@ const Navbar = () => {
                                 </NavLink>
                             )}
                             {isFarmer && (
-                                <NavLink to="/farmer" className={linkClass} onClick={closeMenu}>
-                                    <span className="flex items-center gap-1"><FiGrid /> {t('nav.farmerDashboard')}</span>
-                                </NavLink>
+                                <>
+                                    <NavLink to="/farmer" className={linkClass} onClick={closeMenu}>
+                                        <span className="flex items-center gap-1"><FiGrid /> {t('nav.farmerDashboard')}</span>
+                                    </NavLink>
+                                    <NavLink to="/farmer/help" className={linkClass} onClick={closeMenu}>
+                                        <span className="flex items-center gap-1"><FiMessageCircle /> {t('nav.farmerHelp')}</span>
+                                    </NavLink>
+                                    <NavLink to="/farmer/trainings" className={linkClass} onClick={closeMenu}>
+                                        <span className="flex items-center gap-1"><FiCalendar /> {t('nav.trainings')}</span>
+                                    </NavLink>
+                                </>
                             )}
                             <NavLink to="/cart" className="relative text-gray-700 dark:text-gray-200 hover:text-primary-600" onClick={closeMenu}>
                                 <FiShoppingCart size={20} />

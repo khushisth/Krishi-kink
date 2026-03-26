@@ -7,6 +7,15 @@ import categoryService from '../../services/categoryService';
 import Loader from '../../components/common/Loader';
 import useTranslation from '../../hooks/useTranslation';
 
+const resolveProductImage = (imagePath) => {
+    if (!imagePath) return '/images/placeholder-product.jpg';
+    if (imagePath.startsWith('http://') || imagePath.startsWith('https://') || imagePath.startsWith('/')) {
+        return imagePath;
+    }
+
+    return `${process.env.REACT_APP_UPLOAD_URL}/${imagePath}`;
+};
+
 const ManageProducts = () => {
     const { t } = useTranslation();
     const [products, setProducts] = useState([]);
@@ -185,10 +194,7 @@ const ManageProducts = () => {
                             <tr key={product.id}>
                                 <td className="px-4 py-3">
                                     <img 
-                                        src={product.image 
-                                            ? `${process.env.REACT_APP_UPLOAD_URL}/${product.image}`
-                                            : '/images/placeholder-product.jpg'
-                                        } 
+                                        src={resolveProductImage(product.image)}
                                         alt={product.name}
                                         className="w-12 h-12 object-cover rounded"
                                     />

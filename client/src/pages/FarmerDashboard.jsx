@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FiPackage, FiPlus, FiEdit2, FiTrash2, FiTruck, FiShoppingBag, FiCheck, FiX } from 'react-icons/fi';
 import { toast } from 'react-toastify';
 import { useTranslation } from '../hooks/useTranslation';
@@ -189,6 +190,23 @@ const FarmerDashboard = () => {
                             <p className="text-sm text-gray-600 dark:text-gray-400">{t('farmerDash.pendingOrders')}</p>
                         </div>
                     </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <Link
+                        to="/farmer/help"
+                        className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-sm border border-transparent hover:border-primary-300 transition-colors"
+                    >
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Farmer Help Chat</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Get instant farming support and practical tips in real time.</p>
+                    </Link>
+                    <Link
+                        to="/farmer/trainings"
+                        className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-sm border border-transparent hover:border-primary-300 transition-colors"
+                    >
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Trainings & Events</h3>
+                        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Book seats in upcoming trainings and improve your farming skills.</p>
+                    </Link>
                 </div>
 
                 {/* Tabs */}
